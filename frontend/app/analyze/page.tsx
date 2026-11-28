@@ -123,8 +123,13 @@ export default function AnalyzePage() {
       saveAnalysis(record);
       router.push(`/analysis/${record.analysis_id}`);
     } catch (e) {
-      const apiErr = e as ApiError;
-      setError(apiErr.status === 0 ? t.backendDown : `${t.uploadFailed}: ${apiErr.detail}`);
+      const msg = e instanceof Error ? e.message : String(e);
+      if (inferenceMode() === "fastapi") {
+        const apiErr = e as ApiError;
+        setError(apiErr.status === 0 ? t.backendDown : `${t.uploadFailed}: ${apiErr.detail}`);
+      } else {
+        setError(`${t.uploadFailed}: ${msg}`);
+      }
       setSubmitting(false);
     }
   }, [file, submitting, modelVersion, explain, router, t]);
