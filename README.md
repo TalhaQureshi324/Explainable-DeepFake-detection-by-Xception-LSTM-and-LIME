@@ -2,7 +2,7 @@
 
 > **Academic Research Project**  
 > **Domain:** Computer Vision & Deep Learning  
-> **Deployment:** [Hugging Face Spaces – Deep-Fake-Detection](https://huggingface.co/spaces/MuhammadTalha121/Deep-Fake-Detection) *(Live Demo – You can verify its functioning here)*
+> **Deployment:** [Vercel – Web Application](https://frontend-alpha-two-43.vercel.app) *(Full web app with real inference)* · [Hugging Face Spaces – Deep-Fake-Detection](https://huggingface.co/spaces/MuhammadTalha121/Deep-Fake-Detection) *(Inference backend)*
 
 ---
 
@@ -27,6 +27,7 @@
     - [Testing & Inference](#testing--inference)
     - [Validation](#validation)
     - [Deployment (Gradio App)](#deployment-gradio-app)
+    - [Web Application (Vercel + Hugging Face)](#web-application-vercel--hugging-face)
 11. [Results & Evaluation](#results--evaluation)
 12. [Key Features](#key-features)
 13. [Future Work](#future-work)
@@ -337,6 +338,42 @@ The project is growing beyond the Gradio app:
 - **`docs/`** — `PHASE_PROGRESS.md` (status tracker), `MODEL_LIMITATIONS.md` (read before
   trusting outputs), `REPORT_SCHEMA.md`, `API.md`, `ARCHITECTURE.md`.
 
+
+## Web Application (Vercel + Hugging Face Space)
+
+The project's public-facing web application is a **Next.js frontend** deployed on
+**Vercel**, performing real inference via **`@gradio/client`** against the
+existing Hugging Face Space. No FastAPI hosting, Docker, or local `.keras`
+files are needed on Vercel — the browser talks directly to the Space.
+
+### Architecture
+
+```
+Browser (Vercel: https://frontend-alpha-two-43.vercel.app)
+  │
+  ├─ @gradio/client ──▶ Hugging Face Space (MuhammadTalha121/Deep-Fake-Detection)
+  │                      /predict_deepfake   (basic, always works)
+  │                      /analyze_structured (structured + PDF, deployed Phase 5-HF)
+  │                      /build_report_pdf   (PDF from structured JSON)
+  │
+  └─ No media crosses Vercel serverless — browser talks directly to HF
+```
+
+### Deployment
+
+1. Import this repository into Vercel (Services beta enabled).
+2. Set environment variables (project settings):
+   - `NEXT_PUBLIC_HF_SPACE_ID=MuhammadTalha121/Deep-Fake-Detection`
+   - `NEXT_PUBLIC_INFERENCE_MODE=huggingface` (or omit — this is the default)
+3. Deploy. The frontend serves at the project domain; the browser talks
+   directly to the Space for inference.
+
+### Guest mode
+
+Analyses run without authentication. Results are session-scoped (browser tab
+only) and are **not** persisted. Auth + persistent history require the
+Supabase integration (Phase 4E+, code ready but not yet connected).
+
 ## Project Structure
 
 ```
@@ -386,9 +423,53 @@ deepfake-main/
 │   ├── temp_runtime_frames_v2/           # V2 temp extraction cache (gitignored)
 │   └── xai_*.png                         # Sample XAI visualizations
 │
-├── 🚀 DEPLOYMENT
-│   └── app.py                            # Gradio web app (Hugging Face Spaces)
-│                                          # + *.keras checkpoints (Git LFS / HF Space, gitignored here)
+├── 🚀 DEPLOYMENT (Hugging Face Space)
+│   ├── app.py                            # Gradio web app (HF Spaces) + /analyze_structured + PDF
+│   ├── report_pdf.py                     # ReportLab PDF builder (Space-side)
+│   └── requirements.txt                  # Space-specific dependencies
+│                                          # + *.keras checkpoints (Git LFS, on HF)
+│
+├── 🌐 FRONTEND (Vercel)
+│   └── frontend/
+│       ├── app/                          # Next.js pages (home, analyze, results, report)
+│       ├── components/                   # UI primitives, site chrome, analysis views
+│       ├── lib/
+│       │   ├── api/                      # Typed API client + polling + types
+│       │   ├── inference/                # Provider architecture (HF + FastAPI modes)
+│       │   ├── i18n/                     # EN/UR dictionaries + RTL provider
+│       │   └── theme/                    # Light/dark theme provider
+│       └── vercel.json (at repo root)    # Vercel Services config
+│
+├── ⚙️ BACKEND (optional FastAPI mode)
+│   └── backend/
+│       ├── app/                          # FastAPI service (model registry, inference, workers)
+│       ├── tests/                        # 42 automated tests
+│       └── scripts/                      # Smoke test scripts
+│
+├── 🧬 RETRAINING
+│   └── training/
+│       ├── make_identity_split.py        # Leakage-controlled dataset splits
+│       ├── train_corrected.py            # Corrected GPU training pipeline
+│       ├── COLAB_TRAINING.ipynb          # Google Colab / Kaggle GPU notebook
+│       ├── preflight_check.py            # Pre-GPU-training verification
+│       └── TRAINING_NOTES.md             # Root-cause analysis + experiment plan
+│
+├── 📚 DOCS
+│   └── docs/
+│       ├── ARCHITECTURE.md               # System design
+│       ├── API.md                        # Inference API contract
+│       ├── MODEL_LIMITATIONS.md          # Measured weaknesses + disclaimers
+│       ├── REPORT_SCHEMA.md              # Report data structure
+│       ├── PHASE_PROGRESS.md             # Phase status tracker
+│       ├── DEPLOYMENT.md                 # Vercel deployment guide
+│       ├── REVIEW_GUIDE.md               # Visual review walkthrough
+│       └── E2E_EVIDENCE_PHASE*.md        # Test evidence per phase
+│
+├── 🤗 HF SPACE (extended)
+│   └── hf_space/
+│       ├── app.py                        # Extended Space app (structured + PDF endpoints)
+│       ├── report_pdf.py                 # ReportLab PDF builder
+│       └── requirements.txt              # Space dependencies (+ reportlab)
 │
 └── 🖼️ SAMPLE IMAGES
     ├── case1.jpeg
@@ -591,6 +672,30 @@ git push
 > **🚀 Live Deployment:** [https://huggingface.co/spaces/MuhammadTalha121/Deep-Fake-Detection](https://huggingface.co/spaces/MuhammadTalha121/Deep-Fake-Detection)  
 > *You can verify its functioning by uploading any video or image containing a face.*
 
+### Web Application (Vercel + Hugging Face)
+
+The public-facing web application is deployed on Vercel and performs real
+inference via `@gradio/client` against the Hugging Face Space — no local
+Python server, Docker, or `.keras` files needed on Vercel.
+
+```bash
+cd frontend
+npm install
+npm run dev   # opens at http://localhost:3000
+```
+
+Set `NEXT_PUBLIC_HF_SPACE_ID` and `NEXT_PUBLIC_INFERENCE_MODE` as environment
+variables for production deployment on Vercel. See `docs/DEPLOYMENT.md` and
+`docs/REVIEW_GUIDE.md` for the full walkthrough.
+
+#### Endpoints exposed by the extended Space
+
+| Endpoint | Purpose |
+|----------|---------|
+| `/predict_deepfake` | Original deepfake detection (Markdown + images) |
+| `/analyze_structured` | Detailed structured analysis (JSON + files) |
+| `/build_report_pdf` | PDF generation from a structured analysis result |
+
 ---
 
 ## Results & Evaluation
@@ -653,6 +758,13 @@ single replicated frame, not the temporal pathway):
 | **Image + Video Support** | Unified pipeline for both media types |
 | **Auto Frame Detection** | `app.py` auto-detects model input shape at runtime |
 | **Cloud Deployed** | Hugging Face Spaces with zero-config sharing |
+| **Web Application** | Next.js + Tailwind on Vercel; browser talks directly to HF Space |
+| **Structured Analysis API** | `/analyze_structured` returns JSON with model version, SHA-256, windows |
+| **PDF Report Generation** | ReportLab server-side PDF from the structured result |
+| **Interactive Report** | Web-based report with limitations, interpretation, disclaimers |
+| **Bilingual Web Frontend** | English & Urdu with full RTL layout on Vercel |
+| **Dark/Light Theme** | System-aware theme with flash-free switching |
+| **Leakage-Controlled Retraining** | Scene/actor-disjoint splits, ROC-AUC checkpointing, Colab GPU notebook |
 
 ---
 
