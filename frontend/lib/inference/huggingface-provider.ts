@@ -90,10 +90,14 @@ async function runPredict(
   if (structured) {
     // [0] = JSON string, [1] face, [2] lime, [3] pdf (when generated)
     let payloadStructured: Record<string, unknown> | null = null;
-    try {
-      payloadStructured = JSON.parse(data?.[0] as string);
-    } catch {
-      payloadStructured = null;
+    if (typeof data?.[0] === "string") {
+      try {
+        payloadStructured = JSON.parse(data[0] as string);
+      } catch {
+        payloadStructured = null;
+      }
+    } else if (data?.[0] && typeof data[0] === "object") {
+      payloadStructured = data[0] as Record<string, unknown>;
     }
     if (!payloadStructured) {
       throw new Error("The structured endpoint returned an unreadable result.");
