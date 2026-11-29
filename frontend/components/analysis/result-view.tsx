@@ -7,7 +7,6 @@
  * compatibility warning.
  */
 
-import Image from "next/image";
 import { AlertTriangle, CircleCheck, CircleX, FileText } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { artifactUrl } from "@/lib/api/client";
@@ -168,12 +167,10 @@ export function ResultView({ analysis }: { analysis: AnalysisResponse }) {
             <CardContent>
               {faceUrl ? (
                 <div className="overflow-hidden rounded-lg border border-line bg-black">
-                  <Image
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
                     src={faceUrl}
                     alt={t.facePreview}
-                    width={299}
-                    height={299}
-                    unoptimized
                     className="mx-auto h-auto w-full max-w-[299px] object-contain"
                   />
                 </div>
@@ -190,12 +187,10 @@ export function ResultView({ analysis }: { analysis: AnalysisResponse }) {
               {limeUrl ? (
                 <>
                   <div className="overflow-hidden rounded-lg border border-line bg-black">
-                    <Image
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
                       src={limeUrl}
                       alt={t.limeTitle}
-                      width={299}
-                      height={299}
-                      unoptimized
                       className="mx-auto h-auto w-full max-w-[299px] object-contain"
                     />
                   </div>

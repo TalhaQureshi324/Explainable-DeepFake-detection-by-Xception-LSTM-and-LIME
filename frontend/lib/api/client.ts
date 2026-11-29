@@ -118,9 +118,12 @@ export async function downloadReportPdf(analysisId: string): Promise<void> {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
-/** Artifacts (face preview / LIME PNGs) also flow through the proxy. */
+/** Artifacts: FastAPI mode prepends the proxy; HF mode already has absolute URLs. */
 export function artifactUrl(relativePath: string | null | undefined): string | null {
   if (!relativePath) return null;
+  if (relativePath.startsWith("http://") || relativePath.startsWith("https://")) {
+    return relativePath; // HF mode: already a full URL from the gradio client
+  }
   return `${API_BASE}${relativePath}`;
 }
 
