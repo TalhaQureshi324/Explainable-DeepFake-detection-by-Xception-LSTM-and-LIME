@@ -118,6 +118,35 @@ export async function downloadReportPdf(analysisId: string): Promise<void> {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
+/**
+ * Download a file from an absolute URL (e.g. an HF Space artifact) as a blob,
+ * bypassing the /api/inference proxy. Falls back to opening in a new tab if
+ * the fetch is blocked by CORS.
+ */
+export async function downloadFileFromUrl(url: string, filename: string): Promise<void> {
+  let blob: Blob;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) {
+      throw new ApiError(res.status, `Download failed (HTTP ${res.status}).`);
+    }
+    blob = await res.blob();
+  } catch (err) {
+    if (err instanceof ApiError) throw err;
+    // CORS or network block: open the file directly in a new tab
+    window.open(url, "_blank", "noopener");
+    return;
+  }
+  const objectUrl = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = objectUrl;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 5000);
+}
+
 /** Artifacts: FastAPI mode prepends the proxy; HF mode already has absolute URLs. */
 export function artifactUrl(relativePath: string | null | undefined): string | null {
   if (!relativePath) return null;

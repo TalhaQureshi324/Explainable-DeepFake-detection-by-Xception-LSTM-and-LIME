@@ -78,6 +78,8 @@ export interface ExplainabilityInfo {
 export interface ArtifactsInfo {
   processed_face: string | null;
   lime: string | null;
+  /** Full URL of the Space-generated PDF (HF structured mode). */
+  pdf?: string | null;
 }
 
 export interface AnalysisResponse {
