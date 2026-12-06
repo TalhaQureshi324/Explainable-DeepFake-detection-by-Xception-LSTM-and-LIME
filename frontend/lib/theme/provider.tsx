@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Theme provider: light/dark via the `dark` class on <html>.
+ * Theme provider: light by default, with an explicit dark mode via the `dark` class on <html>.
  * Inline script in the layout prevents a flash of the wrong theme.
  */
 
@@ -24,8 +24,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     const saved = window.localStorage.getItem(STORAGE_KEY) as Theme | null;
-    const initial: Theme =
-      saved ?? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const initial: Theme = saved ?? "light";
     setThemeState(initial);
   }, []);
 

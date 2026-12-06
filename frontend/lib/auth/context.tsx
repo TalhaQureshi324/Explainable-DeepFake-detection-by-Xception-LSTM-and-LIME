@@ -49,8 +49,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signUp = useCallback(async (email: string, password: string) => {
-    const res = await apiRegister(email, password);
-    setUser(res.user);
+    await apiRegister(email, password);
   }, []);
 
   const signOut = useCallback(async () => {

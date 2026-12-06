@@ -113,6 +113,45 @@ def test_report_unknown_unauthenticated(client):
     assert client.get("/v1/analyses/does-not-exist/report").status_code == 401
 
 
+def test_registration_requires_a_separate_login():
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from app.api.routes.auth_history import create_router as create_auth_router
+    from app.core.config import Settings
+
+    class AuthRepository:
+        def register_user(self, email, password):
+            return {"id": "new-user", "email": email}
+
+        def authenticate_user(self, email, password):
+            return {"id": "new-user", "email": email}
+
+        def sign_token(self, user_id):
+            return "signed-session"
+
+    app = FastAPI()
+    app.include_router(create_auth_router(AuthRepository(), Settings()))
+
+    with TestClient(app) as auth_client:
+        registration = auth_client.post(
+            "/v1/auth/register",
+            json={"email": "new@example.com", "password": "valid-password"},
+        )
+        assert registration.status_code == 201
+        assert registration.json() == {
+            "user": {"id": "new-user", "email": "new@example.com"},
+        }
+        assert "set-cookie" not in registration.headers
+
+        login = auth_client.post(
+            "/v1/auth/login",
+            json={"email": "new@example.com", "password": "valid-password"},
+        )
+        assert login.status_code == 200
+        assert "df_session=signed-session" in login.headers["set-cookie"]
+
+
 def test_no_internal_path_leakage(client):
     r = client.post("/v1/analyses", files={"file": ("clip.mp4", b"x", "video/mp4")})
     analysis_id = r.json()["analysis_id"]

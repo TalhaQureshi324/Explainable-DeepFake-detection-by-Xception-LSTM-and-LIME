@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { LogIn } from "lucide-react";
+import { AtSign, CheckCircle2, LockKeyhole, LogIn } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { useAuth } from "@/lib/auth/context";
 import { ApiError } from "@/lib/api/client";
-import { Alert, Button, ButtonLink, Card, CardContent } from "@/components/ui/primitives";
+import { Alert, Button, ButtonLink } from "@/components/ui/primitives";
+import { AuthLayout } from "@/components/auth/auth-layout";
 
 export default function LoginPage() {
   const { t } = useI18n();
@@ -16,6 +17,18 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [registrationToast, setRegistrationToast] = useState(false);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("registered") !== "1") return;
+
+    setRegistrationToast(true);
+    url.searchParams.delete("registered");
+    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    const timeout = window.setTimeout(() => setRegistrationToast(false), 6000);
+    return () => window.clearTimeout(timeout);
+  }, []);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,48 +47,70 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="mx-auto max-w-md px-4 py-16">
-      <Card className="animate-fade-up">
-        <CardContent className="p-6">
-          <h1 className="text-xl font-bold tracking-tight">{t.loginTitle}</h1>
-          <form onSubmit={submit} className="mt-5 grid gap-4">
-            <div>
-              <label htmlFor="email" className="mb-1.5 block text-sm font-medium">
-                {t.emailLabel}
-              </label>
-              <input
-                id="email" type="email" required autoComplete="email"
-                value={email} onChange={(e) => setEmail(e.target.value)}
-                dir="ltr"
-                className="h-10 w-full rounded-lg border border-line bg-surface-1 px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
-              />
-            </div>
-            <div>
-              <label htmlFor="password" className="mb-1.5 block text-sm font-medium">
-                {t.passwordLabel}
-              </label>
-              <input
-                id="password" type="password" required autoComplete="current-password"
-                value={password} onChange={(e) => setPassword(e.target.value)}
-                dir="ltr"
-                className="h-10 w-full rounded-lg border border-line bg-surface-1 px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
-              />
-              <p className="mt-1 text-xs text-ink-3">{t.passwordHint}</p>
-            </div>
-            {error && <Alert tone="danger">{error}</Alert>}
-            <Button type="submit" size="lg" disabled={busy}>
-              <LogIn className="h-4 w-4 rtl:rotate-180" aria-hidden />
-              {busy ? t.signingIn : t.signIn}
-            </Button>
-          </form>
-          <p className="mt-4 text-center text-sm text-ink-2">
+    <>
+      {registrationToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="animate-fade-up fixed inset-x-4 top-4 z-[60] mx-auto flex max-w-md items-start gap-3 rounded-xl border border-verdict-real/30 bg-surface-1 px-4 py-3 text-sm text-ink-1 shadow-xl"
+        >
+          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-verdict-real" aria-hidden="true" />
+          <div>
+            <p className="font-semibold">{t.accountCreatedTitle}</p>
+            <p className="mt-0.5 text-ink-2">{t.accountCreatedMessage}</p>
+          </div>
+        </div>
+      )}
+      <AuthLayout
+        title={t.loginTitle}
+        subtitle={t.signInPrompt}
+        alternateAction={
+          <p className="mt-6 text-center text-sm text-ink-2">
             {t.needAccount}{" "}
-            <ButtonLink href="/register" variant="ghost" size="sm" className="text-accent">
+            <ButtonLink href="/register" variant="ghost" size="sm" className="font-semibold text-accent">
               {t.signUp}
             </ButtonLink>
           </p>
-        </CardContent>
-      </Card>
-    </div>
+        }
+      >
+        <form onSubmit={submit} className="mt-6 grid gap-5">
+          <div>
+            <label htmlFor="email" className="mb-2 block text-sm font-semibold leading-5 text-ink-1">
+              {t.emailLabel}
+            </label>
+            <div className="relative">
+              <AtSign className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" aria-hidden />
+              <input
+                id="email" type="email" required autoComplete="email"
+                value={email} onChange={(e) => setEmail(e.target.value)}
+                placeholder={t.emailPlaceholder}
+                dir="ltr"
+                className="h-12 w-full rounded-xl border border-line bg-surface-2 ps-10 pe-3 text-sm transition-colors placeholder:text-ink-3 focus-visible:border-accent focus-visible:bg-surface-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/20"
+              />
+            </div>
+          </div>
+          <div>
+            <label htmlFor="password" className="mb-2 block text-sm font-semibold leading-5 text-ink-1">
+              {t.passwordLabel}
+            </label>
+            <div className="relative">
+              <LockKeyhole className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" aria-hidden />
+              <input
+                id="password" type="password" required autoComplete="current-password"
+                value={password} onChange={(e) => setPassword(e.target.value)}
+                placeholder={t.passwordPlaceholder}
+                dir="ltr"
+                className="h-12 w-full rounded-xl border border-line bg-surface-2 ps-10 pe-3 text-sm transition-colors placeholder:text-ink-3 focus-visible:border-accent focus-visible:bg-surface-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/20"
+              />
+            </div>
+          </div>
+          {error && <Alert tone="danger">{error}</Alert>}
+          <Button type="submit" size="lg" disabled={busy} className="mt-1 w-full rounded-xl shadow-lg shadow-accent/15">
+            <LogIn className="h-4 w-4 rtl:rotate-180" aria-hidden />
+            {busy ? t.signingIn : t.signIn}
+          </Button>
+        </form>
+      </AuthLayout>
+    </>
   );
 }

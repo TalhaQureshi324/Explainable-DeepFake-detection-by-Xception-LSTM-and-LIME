@@ -94,7 +94,7 @@ const badgeTones: Record<BadgeTone, string> = {
   accent: "bg-accent/10 text-accent border-accent/30",
   real: "bg-verdict-real/10 text-verdict-real border-verdict-real/30",
   fake: "bg-verdict-fake/10 text-verdict-fake border-verdict-fake/30",
-  warning: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30",
+  warning: "bg-verdict-warning/10 text-verdict-warning border-verdict-warning/30",
 };
 
 export function Badge({
@@ -136,7 +136,7 @@ export function Alert({
   className?: string;
 }) {
   const tones = {
-    warning: "border-amber-500/40 bg-amber-500/5 text-amber-700 dark:text-amber-400",
+    warning: "border-verdict-warning/40 bg-verdict-warning/5 text-verdict-warning",
     danger: "border-verdict-fake/40 bg-verdict-fake/5 text-verdict-fake",
     info: "border-accent/40 bg-accent/5 text-ink-2",
   } as const;

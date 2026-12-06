@@ -9,7 +9,16 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, FileVideo, ImageIcon, Loader2, UploadCloud } from "lucide-react";
+import {
+  AlertTriangle,
+  FileVideo,
+  ImageIcon,
+  Loader2,
+  RefreshCw,
+  ShieldCheck,
+  Trash2,
+  UploadCloud,
+} from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import {
   Alert, Badge, Button, Card, CardContent, Select, Switch,
@@ -23,7 +32,20 @@ const VIDEO_EXT = [".mp4", ".avi", ".mov", ".mkv", ".webm"];
 const IMAGE_EXT = [".jpg", ".jpeg", ".png", ".bmp", ".webp"];
 const MAX_UPLOAD_MB = Number(process.env.NEXT_PUBLIC_MAX_UPLOAD_MB || 200);
 
-type Preview = { url: string; kind: "video" | "image"; name: string; sizeMb: number };
+type Preview = {
+  url: string;
+  kind: "video" | "image";
+  name: string;
+  sizeMb: number;
+  durationSeconds: number | null;
+};
+
+function formatDuration(seconds: number | null): string | null {
+  if (seconds === null || !Number.isFinite(seconds)) return null;
+  const minutes = Math.floor(seconds / 60);
+  const remainder = Math.floor(seconds % 60);
+  return `${minutes}:${String(remainder).padStart(2, "0")}`;
+}
 
 export default function AnalyzePage() {
   const { t } = useI18n();
@@ -40,6 +62,14 @@ export default function AnalyzePage() {
   const [modelsError, setModelsError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [statusLine, setStatusLine] = useState<string>("");
+  const previewUrl = preview?.url;
+
+  useEffect(() => {
+    if (!previewUrl) return;
+    return () => {
+      URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
 
   useEffect(() => {
     let alive = true;
@@ -79,9 +109,12 @@ export default function AnalyzePage() {
       }
       const ext = `.${f.name.split(".").pop()?.toLowerCase() ?? ""}`;
       const kind = VIDEO_EXT.includes(ext) ? "video" : "image";
-      setPreview((old) => {
-        if (old) URL.revokeObjectURL(old.url);
-        return { url: URL.createObjectURL(f), kind, name: f.name, sizeMb: f.size / (1024 * 1024) };
+      setPreview({
+        url: URL.createObjectURL(f),
+        kind,
+        name: f.name,
+        sizeMb: f.size / (1024 * 1024),
+        durationSeconds: null,
       });
       setFile(f);
     },
@@ -136,135 +169,206 @@ export default function AnalyzePage() {
 
   const exts = useMemo(() => [...VIDEO_EXT, ...IMAGE_EXT].join(","), []);
 
+  const clearFile = () => {
+    setPreview(null);
+    setFile(null);
+    setError(null);
+  };
+
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-2xl font-bold tracking-tight">{t.uploadTitle}</h1>
-      <p className="mt-2 text-sm text-ink-2">{t.uploadSubtitle}</p>
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+      <div className="mx-auto max-w-4xl">
+        <div className="text-center">
+          <Badge tone="accent">Explainable media analysis</Badge>
+          <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">{t.uploadTitle}</h1>
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-ink-2 sm:text-base">
+            {t.uploadSubtitle}
+          </p>
+        </div>
 
-      {modelsError && (
-        <Alert tone="danger" className="mt-4" title={t.backendDown}>
-          {modelsError}
-        </Alert>
-      )}
+        {modelsError && (
+          <Alert tone="danger" className="mt-6" title={t.backendDown}>
+            {modelsError}
+          </Alert>
+        )}
 
-      {/* Dropzone */}
-      <div
-        role="button"
-        tabIndex={0}
-        aria-label={t.dropHere}
-        onDrop={onDrop}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragging(true);
-        }}
-        onDragLeave={() => setDragging(false)}
-        onClick={() => inputRef.current?.click()}
-        onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && inputRef.current?.click()}
-        className={`mt-6 cursor-pointer rounded-xl border-2 border-dashed p-10 text-center transition-colors ${
-          dragging ? "border-accent bg-accent/5" : "border-line bg-surface-1 hover:bg-surface-2"
-        }`}
-      >
-        <input
-          ref={inputRef}
-          type="file"
-          accept={exts}
-          className="hidden"
-          onChange={(e) => e.target.files?.[0] && acceptFile(e.target.files[0])}
-        />
-        <UploadCloud className="mx-auto h-10 w-10 text-accent" aria-hidden />
-        <p className="mt-3 font-medium">{t.dropHere}</p>
-        <p className="mt-1 text-xs text-ink-3">
-          {t.dropOr} {t.browseFiles}
-        </p>
-        <p className="mt-3 text-xs text-ink-3">{t.dropFormats}</p>
-        <p className="text-xs text-ink-3">{t.dropLimits(MAX_UPLOAD_MB)}</p>
-      </div>
-
-      {error && (
-        <Alert tone="danger" className="mt-4">
-          <span className="flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4" aria-hidden /> {error}
-          </span>
-        </Alert>
-      )}
-
-      {/* Preview + options */}
-      {preview && (
-        <Card className="mt-6 animate-fade-up">
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-semibold">{t.selectedFile}</p>
-              <Badge tone={preview.kind === "video" ? "accent" : "neutral"}>
-                {preview.kind === "video" ? (
-                  <FileVideo className="h-3.5 w-3.5" aria-hidden />
-                ) : (
-                  <ImageIcon className="h-3.5 w-3.5" aria-hidden />
-                )}
-                {preview.kind}
-              </Badge>
-            </div>
-            <div className="mt-4 overflow-hidden rounded-lg border border-line bg-black">
-              {preview.kind === "video" ? (
-                <video src={preview.url} controls className="mx-auto max-h-72 w-full" />
-              ) : (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={preview.url}
-                  alt={preview.name}
-                  className="mx-auto max-h-72 w-auto object-contain"
-                />
-              )}
-            </div>
-            <p className="mt-2 truncate font-mono text-xs text-ink-3">
-              {preview.name} · {preview.sizeMb.toFixed(1)} MB
-            </p>
-          </CardContent>
-        </Card>
-      )}
-
-      <Card className="mt-4">
-        <CardContent className="grid gap-5 p-5 sm:grid-cols-2">
+        <div className="mt-8 grid gap-5 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
           <div>
-            <label htmlFor="model" className="mb-1.5 block text-sm font-medium">
-              {t.modelLabel}
-            </label>
-            <Select
-              id="model"
-              value={modelVersion}
-              onChange={(e) => setModelVersion(e.target.value)}
-              disabled={models.length === 0}
-              className="w-full"
+            <div
+              role="region"
+              aria-label={t.dropHere}
+              onDrop={onDrop}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              className={`group rounded-2xl border-2 border-dashed p-7 text-center transition-all sm:p-10 ${
+                dragging
+                  ? "border-accent bg-accent/5 shadow-[0_0_0_4px_rgb(var(--accent)/0.08)]"
+                  : "border-line bg-surface-1 hover:border-accent/50 hover:bg-white"
+              }`}
             >
-              {models.map((m) => (
-                <option key={m.version} value={m.version}>
-                  {m.version} — {m.input_frames} frames · thr {m.decision_threshold}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="flex items-end pb-1">
-            <Switch
-              id="explain"
-              checked={explain}
-              onChange={setExplain}
-              label={t.explainToggle}
-              hint={t.explainHint}
-            />
-          </div>
-        </CardContent>
-      </Card>
+              <input
+                ref={inputRef}
+                type="file"
+                accept={exts}
+                className="hidden"
+                onChange={(e) => {
+                  const selected = e.currentTarget.files?.[0];
+                  if (selected) acceptFile(selected);
+                  e.currentTarget.value = "";
+                }}
+              />
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent/10 text-accent transition-colors group-hover:bg-accent group-hover:text-white">
+                <UploadCloud className="h-7 w-7" aria-hidden />
+              </span>
+              <p className="mt-5 text-base font-semibold text-ink-1">{t.dropHere}</p>
+              <p className="mt-1 text-sm text-ink-3">{t.dropOr}</p>
+              <button
+                type="button"
+                onClick={() => inputRef.current?.click()}
+                className="mt-3 inline-flex h-10 items-center justify-center rounded-lg border border-line bg-surface-1 px-4 text-sm font-medium text-ink-1 transition-colors hover:border-accent/40 hover:bg-accent/5"
+              >
+                {t.browseFiles}
+              </button>
+              <p className="mt-5 text-xs leading-5 text-ink-3">{t.dropFormats}</p>
+              <p className="mt-1 text-xs text-ink-3">{t.dropLimits(MAX_UPLOAD_MB)}</p>
+            </div>
 
-      <div className="mt-6 flex justify-end">
-        <Button size="lg" onClick={submit} disabled={!file || submitting || !!error}>
-          {submitting ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden />{" "}
-              {statusLine ? statusLine : t.analyzing}
-            </>
-          ) : (
-            t.analyzeButton
-          )}
-        </Button>
+            {error && (
+              <Alert tone="danger" className="mt-4">
+                <span className="flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4" aria-hidden /> {error}
+                </span>
+              </Alert>
+            )}
+
+            {preview && (
+              <Card className="mt-5 animate-fade-up overflow-hidden">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent">
+                      {preview.kind === "video" ? (
+                        <FileVideo className="h-4 w-4" aria-hidden />
+                      ) : (
+                        <ImageIcon className="h-4 w-4" aria-hidden />
+                      )}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs text-ink-3">{t.selectedFile}</p>
+                      <p className="max-w-[240px] truncate text-sm font-semibold text-ink-1" title={preview.name}>{preview.name}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => inputRef.current?.click()}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-ink-2 hover:bg-surface-2 hover:text-ink-1"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" aria-hidden /> Replace
+                    </button>
+                    <button
+                      type="button"
+                      onClick={clearFile}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-verdict-fake hover:bg-verdict-fake/5"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden /> Remove
+                    </button>
+                  </div>
+                </div>
+                <div className="bg-[#0d1c2f]">
+                  {preview.kind === "video" ? (
+                    <video
+                      src={preview.url}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      onLoadedMetadata={(event) => {
+                        const durationSeconds = event.currentTarget.duration;
+                        if (Number.isFinite(durationSeconds)) {
+                          setPreview((current) =>
+                            current?.url === preview.url ? { ...current, durationSeconds } : current,
+                          );
+                        }
+                      }}
+                      className="mx-auto max-h-[360px] w-full"
+                    />
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={preview.url}
+                      alt={`Preview of ${preview.name}`}
+                      className="mx-auto max-h-[360px] w-auto object-contain"
+                    />
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-x-5 gap-y-1 px-4 py-3 text-xs text-ink-3 sm:px-5">
+                  <span>{preview.sizeMb.toFixed(1)} MB</span>
+                  {formatDuration(preview.durationSeconds) && <span>Duration {formatDuration(preview.durationSeconds)}</span>}
+                </div>
+              </Card>
+            )}
+          </div>
+
+          <div className="space-y-4">
+            <Card>
+              <CardContent className="p-5">
+                <h2 className="text-sm font-semibold">Analysis settings</h2>
+                <div className="mt-5">
+                  <label htmlFor="model" className="mb-1.5 block text-sm font-medium">
+                    {t.modelLabel}
+                  </label>
+                  <Select
+                    id="model"
+                    value={modelVersion}
+                    onChange={(e) => setModelVersion(e.target.value)}
+                    disabled={models.length === 0}
+                    className="w-full"
+                  >
+                    {models.map((m) => (
+                      <option key={m.version} value={m.version}>
+                        {m.version} — {m.input_frames} frames · thr {m.decision_threshold}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+                <div className="mt-5 border-t border-line pt-4">
+                  <Switch
+                    id="explain"
+                    checked={explain}
+                    onChange={setExplain}
+                    label={t.explainToggle}
+                    hint={t.explainHint}
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
+            <div className="rounded-2xl border border-accent/15 bg-accent/5 p-4">
+              <div className="flex gap-3">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
+                <p className="text-xs leading-5 text-ink-2">
+                  Your file is sent to the configured analysis provider. Results are indicative and may be incorrect.
+                </p>
+              </div>
+            </div>
+
+            <Button size="lg" onClick={submit} disabled={!file || submitting || !!error} className="w-full">
+              {submitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden />{" "}
+                  {statusLine ? statusLine : t.analyzing}
+                </>
+              ) : (
+                <>
+                  {t.analyzeButton}
+                  <FileVideo className="h-4 w-4" aria-hidden />
+                </>
+              )}
+            </Button>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -1,7 +1,8 @@
-# Frontend — DeepFake Forensics (Phase 2)
+# Frontend — VerifAI
 
 Next.js 14 (App Router) + TypeScript + Tailwind CSS + Recharts + Lucide.
-Talks to the FastAPI inference backend (`backend/`) over a same-origin proxy.
+VerifAI presents the existing FastAPI inference backend (`backend/`) through a
+responsive, accessible interface and a same-origin API proxy.
 
 ## Quick start (local end-to-end)
 
@@ -54,9 +55,25 @@ frontend/
 - Image analyses display the replicated-frame compatibility warning.
 - `?lang=ur` / `?theme=dark` URL params override the persisted choice (handy
   for demos and screenshots); otherwise choices persist in localStorage.
+- The signed-in dashboard derives personal charts from that account's saved
+  FastAPI history. Hosted Hugging Face guest analyses are not persisted there.
+  Its separate model comparison chart uses the held-out results summarized in
+  `../evaluation/EVALUATION.md` and `../evaluation/results_v*_val.json`.
+- Registration creates the account without starting a session; users sign in
+  separately before opening their dashboard.
 - Backend restarts make Phase 1 in-memory jobs disappear; the analysis page
   surfaces the 404 as an explanatory state instead of an error blob.
 - PDF button on the report page is intentionally disabled until Phase 3.
+
+## Imagery and motion
+
+- The homepage and authentication pages use original, locally hosted SVG
+  illustrations for face scanning, frame sampling, and explanation concepts;
+  they use no stock people photography.
+- Detection overlays and explanation maps are illustrative only, not
+  predictions or model-generated LIME evidence.
+- Motion is CSS-based, lightweight, and reduced for visitors who enable
+  `prefers-reduced-motion`.
 
 ## Testing
 

@@ -28,14 +28,14 @@ export default function AnalysisPage({ params }: { params: { id: string } }) {
   if (inferenceMode() !== "fastapi") {
     const stored = getStoredAnalysis(id);
     return (
-      <div className="mx-auto max-w-6xl px-4 py-10">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
         <AnalysisBody id={id} phase={stored ? { kind: "done", analysis: stored } : { kind: "missing" }} />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
       <AnalysisBodyWithPolling id={id} />
     </div>
   );
@@ -51,10 +51,10 @@ function AnalysisBody({ id, phase }: { id: string; phase: ViewPhase }) {
 
   return (
     <>
-      <div className="mb-5 flex items-center justify-between">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/analyze"
-          className="inline-flex items-center gap-1.5 text-sm text-ink-2 transition-colors hover:text-ink-1"
+          className="inline-flex items-center gap-1.5 rounded-lg text-sm text-ink-2 transition-colors hover:text-accent"
         >
           <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden />
           {t.navAnalyze}
@@ -64,11 +64,14 @@ function AnalysisBody({ id, phase }: { id: string; phase: ViewPhase }) {
         </span>
       </div>
 
-      <h1 className="mb-6 text-2xl font-bold tracking-tight">
-        {phase.kind === "done" && phase.analysis.status === "COMPLETED"
-          ? t.resultsTitle
-          : t.statusTitle}
-      </h1>
+      <div className="mb-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">VerifAI · Media review</p>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+          {phase.kind === "done" && phase.analysis.status === "COMPLETED"
+            ? t.resultsTitle
+            : t.statusTitle}
+        </h1>
+      </div>
 
       {phase.kind === "missing" && (
         <Alert tone="info" title={t.ephemeralTitle}>

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="25" y1="15" x2="770" y2="480" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F8FAFD"/>
+      <stop offset="1" stop-color="#E5F0F8"/>
+    </linearGradient>
+    <linearGradient id="frame" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#DCE9F7"/>
+      <stop offset="1" stop-color="#C9DDED"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" rx="24" fill="url(#bg)"/>
+  <rect x="28" y="28" width="744" height="444" rx="20" fill="#FFFFFF" fill-opacity=".68" stroke="#FFFFFF"/>
+  <text x="66" y="79" fill="#13263D" font-family="Inter,Arial,sans-serif" font-size="15" font-weight="700">TEMPORAL FRAME SAMPLING</text>
+  <text x="66" y="103" fill="#52647A" font-family="Inter,Arial,sans-serif" font-size="11">Illustrative sequence — not a video analysis result</text>
+  <path d="M96 264H704" stroke="#B9C9DB" stroke-width="5" stroke-linecap="round"/>
+  <path d="M96 264H596" stroke="#315DE8" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 13"/>
+  <g>
+    <rect x="62" y="148" width="124" height="160" rx="15" fill="#FFFFFF" stroke="#DCE5F0" stroke-width="2"/>
+    <rect x="76" y="162" width="96" height="105" rx="10" fill="url(#frame)"/>
+    <path d="M102 201c0-18 10-29 22-29s22 11 22 29v15c0 21-9 32-22 32s-22-11-22-32v-15Z" fill="#F7FAFD" stroke="#13263D" stroke-width="3"/>
+    <path d="M100 202c-2-26 7-39 24-39s26 13 24 39l-8-11-4-13c-10 5-23 6-33 3l-3 21Z" fill="#13263D"/>
+    <circle cx="114" cy="207" r="2.5" fill="#315DE8"/>
+    <circle cx="134" cy="207" r="2.5" fill="#315DE8"/>
+    <rect x="89" y="178" width="50" height="68" rx="22" stroke="#315DE8" stroke-width="2" stroke-dasharray="4 4"/>
+    <text x="92" y="290" fill="#52647A" font-family="Inter,Arial,sans-serif" font-size="10">FRAME A</text>
+  </g>
+  <g>
+    <rect x="226" y="148" width="124" height="160" rx="15" fill="#FFFFFF" stroke="#DCE5F0" stroke-width="2"/>
+    <rect x="240" y="162" width="96" height="105" rx="10" fill="#DDF4EF"/>
+    <path d="M266 201c0-18 10-29 22-29s22 11 22 29v15c0 21-9 32-22 32s-22-11-22-32v-15Z" fill="#F7FAFD" stroke="#13263D" stroke-width="3"/>
+    <path d="M264 202c-2-26 7-39 24-39s26 13 24 39l-8-11-4-13c-10 5-23 6-33 3l-3 21Z" fill="#13263D"/>
+    <circle cx="278" cy="207" r="2.5" fill="#315DE8"/>
+    <circle cx="298" cy="207" r="2.5" fill="#315DE8"/>
+    <rect x="253" y="178" width="50" height="68" rx="22" stroke="#315DE8" stroke-width="2" stroke-dasharray="4 4"/>
+    <text x="256" y="290" fill="#52647A" font-family="Inter,Arial,sans-serif" font-size="10">FRAME B</text>
+  </g>
+  <g>
+    <rect x="390" y="148" width="124" height="160" rx="15" fill="#FFFFFF" stroke="#315DE8" stroke-width="3"/>
+    <rect x="404" y="162" width="96" height="105" rx="10" fill="url(#frame)"/>
+    <path d="M430 201c0-18 10-29 22-29s22 11 22 29v15c0 21-9 32-22 32s-22-11-22-32v-15Z" fill="#F7FAFD" stroke="#13263D" stroke-width="3"/>
+    <path d="M428 202c-2-26 7-39 24-39s26 13 24 39l-8-11-4-13c-10 5-23 6-33 3l-3 21Z" fill="#13263D"/>
+    <circle cx="442" cy="207" r="2.5" fill="#315DE8"/>
+    <circle cx="462" cy="207" r="2.5" fill="#315DE8"/>
+    <rect x="417" y="178" width="50" height="68" rx="22" stroke="#315DE8" stroke-width="2" stroke-dasharray="4 4"/>
+    <text x="420" y="290" fill="#13263D" font-family="Inter,Arial,sans-serif" font-size="10" font-weight="700">FRAME C</text>
+    <circle cx="452" cy="323" r="7" fill="#315DE8"/>
+  </g>
+  <g>
+    <rect x="554" y="148" width="124" height="160" rx="15" fill="#FFFFFF" stroke="#DCE5F0" stroke-width="2"/>
+    <rect x="568" y="162" width="96" height="105" rx="10" fill="#DDF4EF"/>
+    <path d="M594 201c0-18 10-29 22-29s22 11 22 29v15c0 21-9 32-22 32s-22-11-22-32v-15Z" fill="#F7FAFD" stroke="#13263D" stroke-width="3"/>
+    <path d="M592 202c-2-26 7-39 24-39s26 13 24 39l-8-11-4-13c-10 5-23 6-33 3l-3 21Z" fill="#13263D"/>
+    <circle cx="606" cy="207" r="2.5" fill="#315DE8"/>
+    <circle cx="626" cy="207" r="2.5" fill="#315DE8"/>
+    <rect x="581" y="178" width="50" height="68" rx="22" stroke="#315DE8" stroke-width="2" stroke-dasharray="4 4"/>
+    <text x="584" y="290" fill="#52647A" font-family="Inter,Arial,sans-serif" font-size="10">FRAME D</text>
+  </g>
+  <g>
+    <rect x="718" y="148" width="24" height="160" rx="12" fill="#FFFFFF" fill-opacity=".65"/>
+    <circle cx="730" cy="174" r="5" fill="#B9C9DB"/>
+    <circle cx="730" cy="213" r="5" fill="#B9C9DB"/>
+    <circle cx="730" cy="252" r="7" fill="#315DE8"/>
+    <circle cx="730" cy="291" r="5" fill="#B9C9DB"/>
+  </g>
+  <rect x="62" y="364" width="676" height="58" rx="16" fill="#FFFFFF" stroke="#DCE5F0"/>
+  <path d="M92 393h614" stroke="#E2E8F0" stroke-width="3" stroke-linecap="round"/>
+  <path d="M92 393h360" stroke="#315DE8" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="452" cy="393" r="8" fill="#FFFFFF" stroke="#315DE8" stroke-width="3"/>
+  <text x="62" y="447" fill="#52647A" font-family="Inter,Arial,sans-serif" font-size="10">Frames are sampled for spatial features and temporal sequence analysis.</text>
+</svg>

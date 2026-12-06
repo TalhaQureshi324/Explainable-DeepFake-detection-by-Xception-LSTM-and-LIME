@@ -57,7 +57,7 @@ def create_router(repository, settings: Settings) -> APIRouter:
     # ---- auth ------------------------------------------------------------
 
     @router.post("/v1/auth/register", status_code=201)
-    def register(body: Credentials, response: Response):
+    def register(body: Credentials):
         if len(body.password) < 8:
             raise HTTPException(status_code=400, detail="Password must be at least 8 characters.")
         try:
@@ -68,9 +68,7 @@ def create_router(repository, settings: Settings) -> APIRouter:
                 raise HTTPException(status_code=409, detail=str(exc))
             logger.exception("Registration failed")
             raise HTTPException(status_code=400, detail=str(exc))
-        token = repository.sign_token(user["id"])
-        _set_session_cookie(response, token)
-        return {"user": user, "access_token": token}
+        return {"user": user}
 
     @router.post("/v1/auth/login")
     def login(body: Credentials, response: Response):

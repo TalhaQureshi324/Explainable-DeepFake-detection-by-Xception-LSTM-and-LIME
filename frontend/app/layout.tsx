@@ -6,7 +6,7 @@ import "./globals.css";
 import { LocaleProvider } from "@/lib/i18n/context";
 import { AuthProvider } from "@/lib/auth/context";
 import { ThemeProvider } from "@/lib/theme/provider";
-import { SiteFooter, SiteHeader } from "@/components/site/chrome";
+import { SiteChrome } from "@/components/site/chrome";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -30,15 +30,15 @@ const nastaliq = Noto_Nastaliq_Urdu({
 
 export const metadata: Metadata = {
   title: {
-    default: "DeepFake Forensics — Explainable Deepfake Detection",
-    template: "%s · DeepFake Forensics",
+    default: "VerifAI — See Beyond the Surface",
+    template: "%s · VerifAI",
   },
   description:
-    "Research platform for explainable deepfake detection: Xception-LSTM spatiotemporal analysis with LIME explanations over image and video media.",
+    "Analyze video with explainable AI. VerifAI pairs Xception-LSTM analysis with LIME visual explanations.",
 };
 
 // Prevents a flash of the wrong theme before React hydrates.
-const themeScript = `(function(){try{var q=new URLSearchParams(location.search);var t=q.get('theme')||localStorage.getItem('df-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}if(t==='dark')document.documentElement.classList.add('dark');var l=q.get('lang')||localStorage.getItem('df-locale');if(l==='ur'){document.documentElement.setAttribute('dir','rtl');document.documentElement.setAttribute('lang','ur');}}catch(e){}})();`;
+const themeScript = `(function(){try{var q=new URLSearchParams(location.search);var t=q.get('theme')||localStorage.getItem('df-theme')||'light';if(t==='dark')document.documentElement.classList.add('dark');var l=q.get('lang')||localStorage.getItem('df-locale');if(l==='ur'){document.documentElement.setAttribute('dir','rtl');document.documentElement.setAttribute('lang','ur');}}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -55,11 +55,7 @@ export default function RootLayout({
         <ThemeProvider>
           <AuthProvider>
           <LocaleProvider>
-            <div className="flex min-h-screen flex-col">
-              <SiteHeader />
-              <main className="flex-1">{children}</main>
-              <SiteFooter />
-            </div>
+            <SiteChrome>{children}</SiteChrome>
           </LocaleProvider>
           </AuthProvider>
         </ThemeProvider>

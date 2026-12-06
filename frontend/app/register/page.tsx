@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { UserPlus } from "lucide-react";
+import { AtSign, LockKeyhole, UserPlus } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { useAuth } from "@/lib/auth/context";
 import { ApiError } from "@/lib/api/client";
-import { Alert, Button, ButtonLink, Card, CardContent } from "@/components/ui/primitives";
+import { Alert, Button, ButtonLink } from "@/components/ui/primitives";
+import { AuthLayout } from "@/components/auth/auth-layout";
 
 export default function RegisterPage() {
   const { t } = useI18n();
@@ -28,7 +29,7 @@ export default function RegisterPage() {
     setError(null);
     try {
       await signUp(email, password);
-      router.push("/dashboard");
+      router.replace("/login?registered=1");
     } catch (err) {
       const apiErr = err as ApiError;
       setError(apiErr.status === 409 ? t.emailTaken : apiErr.detail);
@@ -37,49 +38,57 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="mx-auto max-w-md px-4 py-16">
-      <Card className="animate-fade-up">
-        <CardContent className="p-6">
-          <h1 className="text-xl font-bold tracking-tight">{t.registerTitle}</h1>
-          <p className="mt-1 text-sm text-ink-2">{t.signInPrompt}</p>
-          <form onSubmit={submit} className="mt-5 grid gap-4">
-            <div>
-              <label htmlFor="email" className="mb-1.5 block text-sm font-medium">
-                {t.emailLabel}
-              </label>
-              <input
-                id="email" type="email" required autoComplete="email"
-                value={email} onChange={(e) => setEmail(e.target.value)}
-                dir="ltr"
-                className="h-10 w-full rounded-lg border border-line bg-surface-1 px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
-              />
-            </div>
-            <div>
-              <label htmlFor="password" className="mb-1.5 block text-sm font-medium">
-                {t.passwordLabel}
-              </label>
-              <input
-                id="password" type="password" required autoComplete="new-password" minLength={8}
-                value={password} onChange={(e) => setPassword(e.target.value)}
-                dir="ltr"
-                className="h-10 w-full rounded-lg border border-line bg-surface-1 px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
-              />
-              <p className="mt-1 text-xs text-ink-3">{t.passwordHint}</p>
-            </div>
-            {error && <Alert tone="danger">{error}</Alert>}
-            <Button type="submit" size="lg" disabled={busy}>
-              <UserPlus className="h-4 w-4 rtl:rotate-180" aria-hidden />
-              {busy ? t.signingIn : t.signUp}
-            </Button>
-          </form>
-          <p className="mt-4 text-center text-sm text-ink-2">
-            {t.haveAccount}{" "}
-            <ButtonLink href="/login" variant="ghost" size="sm" className="text-accent">
-              {t.signIn}
-            </ButtonLink>
-          </p>
-        </CardContent>
-      </Card>
-    </div>
+    <AuthLayout
+      title={t.registerTitle}
+      subtitle={t.registerPrompt}
+      alternateAction={
+        <p className="mt-6 text-center text-sm text-ink-2">
+          {t.haveAccount}{" "}
+          <ButtonLink href="/login" variant="ghost" size="sm" className="font-semibold text-accent">
+            {t.signIn}
+          </ButtonLink>
+        </p>
+      }
+    >
+      <form onSubmit={submit} className="mt-6 grid gap-5">
+        <div>
+          <label htmlFor="email" className="mb-2 block text-sm font-semibold leading-5 text-ink-1">
+            {t.emailLabel}
+          </label>
+          <div className="relative">
+            <AtSign className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" aria-hidden />
+            <input
+              id="email" type="email" required autoComplete="email"
+              value={email} onChange={(e) => setEmail(e.target.value)}
+              placeholder={t.emailPlaceholder}
+              dir="ltr"
+              className="h-12 w-full rounded-xl border border-line bg-surface-2 ps-10 pe-3 text-sm transition-colors placeholder:text-ink-3 focus-visible:border-accent focus-visible:bg-surface-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/20"
+            />
+          </div>
+        </div>
+        <div>
+          <label htmlFor="password" className="mb-2 block text-sm font-semibold leading-5 text-ink-1">
+            {t.passwordLabel}
+          </label>
+          <div className="relative">
+            <LockKeyhole className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" aria-hidden />
+            <input
+              id="password" type="password" required autoComplete="new-password" minLength={8}
+              value={password} onChange={(e) => setPassword(e.target.value)}
+              aria-describedby="password-hint"
+              placeholder={t.passwordPlaceholder}
+              dir="ltr"
+              className="h-12 w-full rounded-xl border border-line bg-surface-2 ps-10 pe-3 text-sm transition-colors placeholder:text-ink-3 focus-visible:border-accent focus-visible:bg-surface-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/20"
+            />
+          </div>
+          <p id="password-hint" className="mt-2 text-xs text-ink-3">{t.passwordHint}</p>
+        </div>
+        {error && <Alert tone="danger">{error}</Alert>}
+        <Button type="submit" size="lg" disabled={busy} className="mt-1 w-full rounded-xl shadow-lg shadow-accent/15">
+          <UserPlus className="h-4 w-4 rtl:rotate-180" aria-hidden />
+          {busy ? t.creatingAccount : t.signUp}
+        </Button>
+      </form>
+    </AuthLayout>
   );
 }

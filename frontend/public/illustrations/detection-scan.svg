@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="720" viewBox="0 0 960 720" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="62" y1="50" x2="906" y2="695" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F7FAFF"/>
+      <stop offset="1" stop-color="#DDEBF7"/>
+    </linearGradient>
+    <linearGradient id="bot" x1="395" y1="206" x2="609" y2="557" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#D6E6F5"/>
+    </linearGradient>
+    <linearGradient id="sweep" x1="0" y1="0" x2="0" y2="88" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#315DE8" stop-opacity="0"/>
+      <stop offset=".7" stop-color="#315DE8" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#315DE8" stop-opacity=".56"/>
+    </linearGradient>
+    <radialGradient id="hotspot">
+      <stop stop-color="#315DE8" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#315DE8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" stroke="#315DE8" stroke-opacity=".09"/>
+    </pattern>
+    <filter id="shadow" x="0" y="0" width="2" height="2" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+  </defs>
+  <rect width="960" height="720" rx="28" fill="url(#bg)"/>
+  <rect width="960" height="720" rx="28" fill="url(#grid)"/>
+  <circle cx="783" cy="135" r="160" fill="#DDF4EF" fill-opacity=".72"/>
+  <circle cx="180" cy="624" r="190" fill="#FFFFFF" fill-opacity=".56"/>
+
+  <rect x="34" y="30" width="892" height="62" rx="18" fill="#FFFFFF" fill-opacity=".92" stroke="#FFFFFF"/>
+  <path d="M61 61a10 10 0 1 0 20 0 10 10 0 0 0-20 0Z" fill="#315DE8" fill-opacity=".12"/>
+  <path d="M67 61h8m-4-4v8" stroke="#315DE8" stroke-width="2" stroke-linecap="round"/>
+  <text x="94" y="58" fill="#13263D" font-family="Inter,Arial,sans-serif" font-size="15" font-weight="700">VERIFAI / MEDIA REVIEW</text>
+  <text x="94" y="76" fill="#52647A" font-family="Inter,Arial,sans-serif" font-size="11">ILLUSTRATIVE INTERFACE</text>
+  <rect x="788" y="47" width="112" height="29" rx="14.5" fill="#DDF4EF"/>
+  <circle cx="805" cy="61.5" r="4" fill="#315DE8"/>
+  <text x="817" y="65" fill="#13263D" font-family="Inter,Arial,sans-serif" font-size="10" font-weight="700">CONCEPT VIEW</text>
+
+  <rect x="57" y="119" width="190" height="154" rx="18" fill="#FFFFFF" fill-opacity=".94" stroke="#DCE5F0"/>
+  <text x="77" y="149" fill="#52647A" font-family="Inter,Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1.2">VIDEO INPUT</text>
+  <rect x="77" y="164" width="150" height="81" rx="10" fill="#E8F0F8"/>
+  <rect x="89" y="174" width="54" height="60" rx="7" fill="#D4E5F4"/>
+  <rect x="151" y="174" width="64" height="60" rx="7" fill="#DCECE9"/>
+  <path d="M105 203c0-10 6-17 16-17s16 7 16 17v7c0 11-7 17-16 17s-16-6-16-17v-7Z" fill="#13263D" fill-opacity=".72"/>
+  <path d="M168 200c0-9 6-15 15-15s15 6 15 15v8c0 10-6 15-15 15s-15-5-15-15v-8Z" fill="#52647A" fill-opacity=".75"/>
+  <path d="M82 258h140" stroke="#E2E8F0" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="82" cy="258" r="3" fill="#315DE8"/>
+  <text x="77" y="286" fill="#52647A" font-family="Inter,Arial,sans-serif" font-size="10">Frame sampling concept</text>
+
+  <rect x="714" y="141" width="190" height="125" rx="18" fill="#FFFFFF" fill-opacity=".94" stroke="#DCE5F0"/>
+  <text x="735" y="171" fill="#52647A" font-family="Inter,Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1.1">SPATIAL + TEMPORAL</text>
+  <rect x="735" y="187" width="148" height="9" rx="4.5" fill="#E9EEF6"/>
+  <rect x="735" y="187" width="93" height="9" rx="4.5" fill="#315DE8" fill-opacity=".72"/>
+  <rect x="735" y="207" width="148" height="9" rx="4.5" fill="#E9EEF6"/>
+  <rect x="735" y="207" width="116" height="9" rx="4.5" fill="#78BDB5" fill-opacity=".8"/>
+  <text x="735" y="244" fill="#52647A" font-family="Inter,Arial,sans-serif" font-size="10">Xception  /  LSTM  /  LIME</text>
+
+  <ellipse cx="506" cy="637" rx="175" ry="27" fill="#13263D" fill-opacity=".12" filter="url(#shadow)"/>
+  <path d="M370 615c17-86 63-123 136-123s119 37 136 123" fill="#173451"/>
+  <path d="M416 521c22-38 49-58 90-58s68 20 90 58l-22 94H438l-22-94Z" fill="#244B70"/>
+  <rect x="475" y="430" width="62" height="70" rx="26" fill="#C5D8E9"/>
+  <path d="M402 307c0-67 43-113 104-113s104 46 104 113v61c0 75-44 128-104 128s-104-53-104-128v-61Z" fill="url(#bot)" stroke="#31506F" stroke-width="5"/>
+  <path d="M399 314c-3-88 38-141 108-141s111 53 108 141l-25-30-13-41c-35 22-93 28-143 16l-35 55Z" fill="#13263D"/>
+  <path d="M426 333c-4 68 18 123 55 145-54-16-82-61-82-124 0-41 11-75 31-100l-4 79Z" fill="#13263D"/>
+  <path d="M586 333c4 68-18 123-55 145 54-16 82-61 82-124 0-41-11-75-31-100l4 79Z" fill="#13263D"/>
+  <rect x="426" y="326" width="44" height="27" rx="13.5" fill="#FFFFFF" fill-opacity=".8"/>
+  <rect x="535" y="326" width="44" height="27" rx="13.5" fill="#FFFFFF" fill-opacity=".8"/>
+  <circle cx="449" cy="339.5" r="5" fill="#315DE8"/>
+  <circle cx="557" cy="339.5" r="5" fill="#315DE8"/>
+  <path d="M493 347v37l12 7" stroke="#52647A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M475 415c17 12 38 12 55 0" stroke="#315DE8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M505 194v-26" stroke="#315DE8" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="505" cy="158" r="12" fill="#DDF4EF" stroke="#315DE8" stroke-width="4"/>
+  <rect x="382" y="182" width="248" height="342" rx="104" stroke="#315DE8" stroke-opacity=".78" stroke-width="3" stroke-dasharray="9 10"/>
+  <ellipse cx="445" cy="348" rx="56" ry="68" fill="url(#hotspot)"/>
+  <ellipse cx="562" cy="360" rx="53" ry="65" fill="url(#hotspot)"/>
+  <path d="M369 225v-26h27M644 225v-26h-27M369 489v26h27M644 489v26h-27" stroke="#315DE8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="370" y="178" width="273" height="363" rx="112" fill="url(#sweep)" opacity=".25"/>
+  <rect x="62" y="581" width="836" height="80" rx="18" fill="#FFFFFF" fill-opacity=".91" stroke="#FFFFFF"/>
+  <text x="86" y="612" fill="#13263D" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700">ILLUSTRATIVE SCAN VISUAL</text>
+  <text x="86" y="634" fill="#52647A" font-family="Inter,Arial,sans-serif" font-size="11">No prediction, score, or model-generated evidence is shown.</text>
+  <path d="M698 621h156" stroke="#E2E8F0" stroke-width="3" stroke-linecap="round"/>
+  <path d="M698 621h88" stroke="#315DE8" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="786" cy="621" r="7" fill="#FFFFFF" stroke="#315DE8" stroke-width="3"/>
+</svg>
