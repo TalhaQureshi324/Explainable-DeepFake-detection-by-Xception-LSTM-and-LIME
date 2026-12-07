@@ -174,7 +174,7 @@ def build_pdf(report: dict, face_path=None, lime_path=None) -> bytes:
     media = report.get("media") or {}
     prediction = report.get("prediction") or {}
     technical = report.get("technical") or {}
-    model = technical.get("model") or {}
+    model = technical.get("model") or report.get("model") or {}
     explain = report.get("explainability") or {}
     warnings = technical.get("warnings") or []
     limitations = report.get("limitations") or []

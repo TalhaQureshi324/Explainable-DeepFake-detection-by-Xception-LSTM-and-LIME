@@ -794,6 +794,46 @@ if MODEL is None:
     print("[DeepFake App] WARNING: No model loaded. Please upload a .keras model file.")
 
 
+# ============================== MODEL REGISTRY ==============================
+# Both checkpoints ship with the Space via LFS. /analyze_structured can switch
+# between them per request (lazily loaded, cached); /predict_deepfake keeps
+# the original startup default so its behaviour is unchanged.
+CHECKPOINT_FILES = {
+    "v1": "deepfake_detector_model.keras",
+    "v2": "deepfake_detector_model_v2.keras",
+}
+MODEL_CACHE: dict = {}
+
+
+def get_runtime(model_choice=None):
+    """Resolve a UI model choice (e.g. 'v2 (deployed)') to a loaded runtime dict
+    {model, version, sha256, frames}. Returns None if the checkpoint is missing."""
+    key = "v1" if model_choice and "v1" in str(model_choice).lower() else "v2"
+    if key in MODEL_CACHE:
+        return dict(MODEL_CACHE[key])
+    path = CHECKPOINT_FILES[key]
+    if not os.path.exists(path):
+        print(f"[DeepFake App] runtime '{key}' unavailable: {path} missing")
+        return None
+    print(f"[DeepFake App] loading runtime '{key}' from {path} ...")
+    m = tf.keras.models.load_model(path, compile=False)
+    frames = DETECTED_NUM_FRAMES
+    try:
+        shape = m.input_shape
+        if shape and len(shape) >= 2 and shape[1] is not None:
+            frames = int(shape[1])
+    except Exception as exc:
+        print(f"[DeepFake App] could not inspect input shape for {key}: {exc}")
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    MODEL_CACHE[key] = {"model": m, "version": key, "sha256": h.hexdigest(), "frames": frames}
+    print(f"[DeepFake App] runtime ready: version={key} frames={frames} "
+          f"sha256={MODEL_CACHE[key]['sha256'][:12]}...")
+    return dict(MODEL_CACHE[key])
+
+
 # ============================== UI UPDATE HANDLER ==============================
 
 
@@ -850,14 +890,22 @@ def _probe_media(path, ext):
     return info
 
 
-def predict_deepfake_core(input_file, enable_xai, lang_display, status_cb=None):
+def predict_deepfake_core(input_file, enable_xai, lang_display, status_cb=None, runtime=None):
     """Single inference pipeline. Returns (result_md, preview_pil, xai_pil,
-    structured_dict). The Gradio-facing functions format/serve these."""
+    structured_dict). The Gradio-facing functions format/serve these.
+    `runtime` ({model, version, sha256, frames}) selects the checkpoint;
+    defaults to the model loaded at startup."""
     lang = LANG_MAP.get(lang_display, "en")
     t = TEXTS[lang]
 
-    if MODEL is None:
+    rt = runtime or ({"model": MODEL, "version": MODEL_VERSION, "sha256": CHECKPOINT_SHA256,
+                      "frames": DETECTED_NUM_FRAMES} if MODEL is not None else None)
+    if rt is None or rt.get("model") is None:
         return t["no_model"], None, None, None
+    rt_model = rt["model"]
+    rt_version = rt.get("version")
+    rt_sha = rt.get("sha256")
+    rt_frames = rt.get("frames") or DETECTED_NUM_FRAMES
     if input_file is None:
         return t["no_file"], None, None, None
 
@@ -887,13 +935,13 @@ def predict_deepfake_core(input_file, enable_xai, lang_display, status_cb=None):
 
         with tempfile.TemporaryDirectory() as temp_dir:
             if is_video:
-                print(t["processing_video"].format(DETECTED_NUM_FRAMES))
-                raw_frames, count = preprocess_video(input_path, temp_dir, num_frames=DETECTED_NUM_FRAMES)
+                print(t["processing_video"].format(rt_frames))
+                raw_frames, count = preprocess_video(input_path, temp_dir, num_frames=rt_frames)
                 if raw_frames is None or count == 0:
                     return t["no_faces_video"], None, None, None
                 input_type = t["video_frames"].format(count)
                 frames_extracted = count
-                frames_analyzed = min(count, DETECTED_NUM_FRAMES)
+                frames_analyzed = min(count, rt_frames)
             else:
                 print(t["processing_image"])
                 face_img = preprocess_image(input_path)
@@ -904,9 +952,9 @@ def predict_deepfake_core(input_file, enable_xai, lang_display, status_cb=None):
                 frames_extracted = 1
                 frames_analyzed = 1
 
-            print(t["running_ensemble"].format(DETECTED_NUM_FRAMES))
+            print(t["running_ensemble"].format(rt_frames))
             avg_pred, all_preds, all_labels = ensemble_predict(
-                MODEL, raw_frames, num_frames=DETECTED_NUM_FRAMES, window_size=WINDOW_SIZE, stride=STRIDE
+                rt_model, raw_frames, num_frames=rt_frames, window_size=WINDOW_SIZE, stride=STRIDE
             )
 
             if avg_pred is None:
@@ -929,9 +977,9 @@ def predict_deepfake_core(input_file, enable_xai, lang_display, status_cb=None):
             )
 
             normalized = [f.astype(np.float32) / 255.0 for f in raw_frames]
-            padded = pad_frames(normalized, DETECTED_NUM_FRAMES)
+            padded = pad_frames(normalized, rt_frames)
             if padded is not None:
-                preview_frame = padded[DETECTED_NUM_FRAMES // 2]
+                preview_frame = padded[rt_frames // 2]
             else:
                 preview_frame = normalized[len(normalized) // 2]
             preview_pil = Image.fromarray((np.clip(preview_frame, 0, 1) * 255).astype(np.uint8))
@@ -943,7 +991,7 @@ def predict_deepfake_core(input_file, enable_xai, lang_display, status_cb=None):
                 else:
                     try:
                         print(t["generating_xai"])
-                        xai_pil = generate_xai(MODEL, raw_frames, num_frames=DETECTED_NUM_FRAMES)
+                        xai_pil = generate_xai(rt_model, raw_frames, num_frames=rt_frames)
                     except Exception as exc:
                         print(f"[XAI Error] {exc}")
                         result_md += f"\n\n> {t['xai_failed'].format(exc)}"
@@ -955,10 +1003,10 @@ def predict_deepfake_core(input_file, enable_xai, lang_display, status_cb=None):
                 for lbl, sc in zip(all_labels, all_preds)
             ]
             warnings = []
-            if is_video and frames_extracted < DETECTED_NUM_FRAMES:
+            if is_video and frames_extracted < rt_frames:
                 warnings.append(
                     f"Only {frames_extracted} face frames extracted "
-                    f"(model expects {DETECTED_NUM_FRAMES}); the sequence was "
+                    f"(model expects {rt_frames}); the sequence was "
                     "padded by repeating the last frame, which can weaken reliability."
                 )
             if is_image:
@@ -994,9 +1042,9 @@ def predict_deepfake_core(input_file, enable_xai, lang_display, status_cb=None):
                 },
                 "model": {
                     "name": "Xception-LSTM",
-                    "version": MODEL_VERSION or "unknown",
-                    "checkpoint_sha256": CHECKPOINT_SHA256,
-                    "input_frames": DETECTED_NUM_FRAMES,
+                    "version": rt_version or "unknown",
+                    "checkpoint_sha256": rt_sha,
+                    "input_frames": rt_frames,
                     "input_size": 299,
                 },
                 "processing": {
@@ -1136,11 +1184,26 @@ with gr.Blocks(title="DeepFake Detector", theme=light_theme) as demo:
         structured_lime = gr.Image(type="filepath")
         structured_pdf = gr.File()
         structured_input_state = gr.File()
+        structured_model_dd = gr.Dropdown(
+            choices=["v2 (deployed)", "v1"],
+            value="v2 (deployed)",
+            label="Model version",
+        )
 
-    def analyze_structured(input_file, enable_xai):
-        """Structured analysis: same pipeline, machine-readable output."""
+    def analyze_structured(input_file, enable_xai, model_choice):
+        """Structured analysis: same pipeline, machine-readable output.
+        model_choice ('v2 (deployed)' | 'v1') selects the checkpoint."""
+        runtime = get_runtime(model_choice)
+        if runtime is None:
+            return json.dumps({
+                "status": "FAILED",
+                "processing": {
+                    "error": "Requested model checkpoint is not available on this Space.",
+                    "error_code": "MODEL_UNAVAILABLE",
+                },
+            }, ensure_ascii=False), None, None, None
         result_md, preview_pil, xai_pil, structured = predict_deepfake_core(
-            input_file, enable_xai, "English"
+            input_file, enable_xai, "English", runtime=runtime
         )
         if structured is None:
             return json.dumps({
@@ -1184,7 +1247,7 @@ with gr.Blocks(title="DeepFake Detector", theme=light_theme) as demo:
 
     structured_btn.click(
         fn=analyze_structured,
-        inputs=[input_file, enable_xai],
+        inputs=[input_file, enable_xai, structured_model_dd],
         outputs=[structured_json, structured_face, structured_lime, structured_pdf],
     )
     pdf_btn.click(
