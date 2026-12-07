@@ -32,7 +32,8 @@ export default function RegisterPage() {
       router.replace("/login?registered=1");
     } catch (err) {
       const apiErr = err as ApiError;
-      setError(apiErr.status === 409 ? t.emailTaken : apiErr.detail);
+      // plain Error (local demo accounts) shows its own message
+      setError(apiErr.detail || (err instanceof Error ? err.message : '') || t.emailTaken);
       setBusy(false);
     }
   };

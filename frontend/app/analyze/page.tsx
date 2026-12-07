@@ -32,6 +32,17 @@ const VIDEO_EXT = [".mp4", ".avi", ".mov", ".mkv", ".webm"];
 const IMAGE_EXT = [".jpg", ".jpeg", ".png", ".bmp", ".webp"];
 const MAX_UPLOAD_MB = Number(process.env.NEXT_PUBLIC_MAX_UPLOAD_MB || 200);
 
+/**
+ * Static model registry for Hugging Face mode. The Space ships both
+ * checkpoints via LFS and /analyze_structured selects per request, so the
+ * dropdown works without a backend. Only used when the FastAPI backend is
+ * NOT reachable (deployed mode); in fastapi mode /v1/models answers.
+ */
+const HF_MODELS: ModelSummary[] = [
+  { version: "v2", description: "Deployed on the Space", available: true, file: "deepfake_detector_model_v2.keras", checkpoint_sha256: null, input_frames: 32, input_size: 299, decision_threshold: 0.75, loaded: true },
+  { version: "v1", description: "First trained version", available: true, file: "deepfake_detector_model.keras", checkpoint_sha256: null, input_frames: 10, input_size: 299, decision_threshold: 0.75, loaded: true },
+];
+
 type Preview = {
   url: string;
   kind: "video" | "image";
@@ -59,7 +70,6 @@ export default function AnalyzePage() {
   const [explain, setExplain] = useState(false);
   const [models, setModels] = useState<ModelSummary[]>([]);
   const [modelVersion, setModelVersion] = useState<string>("");
-  const [modelsError, setModelsError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [statusLine, setStatusLine] = useState<string>("");
   const previewUrl = preview?.url;
@@ -72,6 +82,13 @@ export default function AnalyzePage() {
   }, [previewUrl]);
 
   useEffect(() => {
+    if (inferenceMode() !== "fastapi") {
+      // Deployed mode: the Space serves both checkpoints directly — no
+      // backend round-trip, so no "backend unreachable" error is possible.
+      setModels(HF_MODELS);
+      setModelVersion(HF_MODELS[0]?.version ?? "");
+      return;
+    }
     let alive = true;
     getModels()
       .then((res) => {
@@ -79,7 +96,13 @@ export default function AnalyzePage() {
         setModels(res.models.filter((m) => m.available));
         setModelVersion(res.preferred_version ?? res.models[0]?.version ?? "");
       })
-      .catch((e: ApiError) => alive && setModelsError(e.detail));
+      .catch(() => {
+        // Backend not running locally: fall back to the static list instead
+        // of showing an error block.
+        if (!alive) return;
+        setModels(HF_MODELS);
+        setModelVersion(HF_MODELS[0]?.version ?? "");
+      });
     return () => {
       alive = false;
     };
@@ -151,6 +174,7 @@ export default function AnalyzePage() {
         enableXai: explain,
         filename: file.name,
         mimeType: file.type,
+        modelVersion: modelVersion || undefined,
         onStatus: (m) => setStatusLine(provider.statusLabel?.("running") ?? m),
       });
       saveAnalysis(record);
@@ -185,12 +209,6 @@ export default function AnalyzePage() {
             {t.uploadSubtitle}
           </p>
         </div>
-
-        {modelsError && (
-          <Alert tone="danger" className="mt-6" title={t.backendDown}>
-            {modelsError}
-          </Alert>
-        )}
 
         <div className="mt-8 grid gap-5 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
           <div>

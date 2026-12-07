@@ -29,6 +29,8 @@ export interface PredictOptions {
   enableXai: boolean;
   filename: string;
   mimeType?: string;
+  /** Requested checkpoint version (e.g. "v1" | "v2"); Space honours it. */
+  modelVersion?: string;
   /** Optional progress callback (provider-dependent phases). */
   onStatus?: (message: string) => void;
 }

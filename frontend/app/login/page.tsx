@@ -41,7 +41,8 @@ export default function LoginPage() {
       router.push(next || "/dashboard");
     } catch (err) {
       const apiErr = err as ApiError;
-      setError(apiErr.status === 401 ? t.invalidCredentials : apiErr.detail);
+      // plain Error (local demo accounts) shows its own message
+      setError(apiErr.detail || (err instanceof Error ? err.message : '') || t.invalidCredentials);
       setBusy(false);
     }
   };

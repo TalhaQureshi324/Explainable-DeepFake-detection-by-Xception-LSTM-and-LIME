@@ -60,6 +60,9 @@ async function runPredict(
   };
   if (!structured) {
     payload.lang_display = "English";
+  } else if (opts.modelVersion) {
+    // Named input must match analyze_structured(model_choice=...) on the Space
+    payload.model_choice = opts.modelVersion;
   }
 
   deps?.onStatus?.("running");
