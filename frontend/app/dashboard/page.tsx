@@ -24,7 +24,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Alert, Badge, ButtonLink, Card, CardContent, Skeleton } from "@/components/ui/primitives";
+import { Badge, ButtonLink, Card, CardContent, Skeleton } from "@/components/ui/primitives";
 import { useAuth } from "@/lib/auth/context";
 import { getHistory, getHistoryStats } from "@/lib/api/client";
 import type { HistoryItem, HistoryStats } from "@/lib/api/types";
@@ -86,7 +86,6 @@ export default function DashboardPage() {
   const [history, setHistory] = useState<HistoryItem[] | null>(null);
   const [windowStart, setWindowStart] = useState<Date | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -100,7 +99,6 @@ export default function DashboardPage() {
     let active = true;
     const start = activityWindowStart();
     setLoading(true);
-    setError(null);
 
     Promise.all([
       getHistoryStats(),
@@ -113,8 +111,10 @@ export default function DashboardPage() {
         setWindowStart(start);
       })
       .catch((cause: unknown) => {
+        // Deployed mode has no backend/Supabase yet: saved history simply does
+        // not exist, so render the empty state instead of a dead-backend error.
         if (!active) return;
-        setError(cause instanceof Error ? cause.message : t.dashboardLoadError);
+        console.warn("[dashboard] history unavailable:", cause);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -123,7 +123,7 @@ export default function DashboardPage() {
     return () => {
       active = false;
     };
-  }, [user, t.dashboardLoadError]);
+  }, [user]);
 
   const activity = useMemo(
     () => history && windowStart
@@ -216,8 +216,6 @@ export default function DashboardPage() {
           </div>
         </div>
       </section>
-
-      {error && <Alert tone="danger" className="mt-5">{error}</Alert>}
 
       {stats && (
         <>
